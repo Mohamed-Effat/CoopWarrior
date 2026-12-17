@@ -7,6 +7,13 @@ Open items. Move one into its own plan file when work starts.
 - **Dynasty Warriors 3 button meanings.** Two-player works (see the game notes), but which buttons do
   what (the shipped profile assumes the classic layout) and whether the right stick turns the camera in
   every mode are not confirmed.
+- **Path of Exile 2 couch co-op with the keyboard.** The profile is built from the game files and guides
+  (see the game notes), not played. To check: the game takes the virtual pad as Controller 2 in
+  Options > Input; key presses and mouse movement do not switch the game to keyboard and mouse; which
+  buttons do what, especially LT or LB for the second skill set, the D-pad and View; and whether F12
+  logs a player out. With 2.3.0: sticky aim in the game, and whether a left click bound to A still turns
+  menus to keyboard and mouse with "Keep mouse clicks from the game" on (if it does, the game reads
+  clicks through Raw Input).
 - **Player number with a PlayStation controller.** The player number sets the XInput slot. A DualSense
   over Bluetooth does not take an XInput slot, so whether "Player 2" makes the game put it first is untested.
 - **Import and Export through the file dialogs.** The dialogs open and loading and saving work, but
@@ -41,7 +48,8 @@ Also retake `dashboard.png`: it shows the Dashboard before the live keyboard.
 - Keep bound keys and mouse input from reaching the game while the keyboard controller is on
   (low-level hooks that swallow them). Games that read the keyboard themselves give it to Player 1.
   Today a keyboard Player 1 gets both the game's keyboard controls and the pad, and a keyboard
-  Player 2 also moves Player 1.
+  Player 2 also moves Player 1. Mouse buttons are done in 2.3.0 ("Keep mouse clicks from the game");
+  keys and mouse movement are not.
 
 - Rename the `.kpad` extension to match "Co-op Warrior" while still reading `.kpad`.
 - A "restore shipped version" action for built-in profiles.

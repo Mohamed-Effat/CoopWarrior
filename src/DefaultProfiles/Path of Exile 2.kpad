@@ -1,0 +1,57 @@
+# Co-op Warrior game profile. Edit it in the app, or by hand in any text editor.
+# Lines starting with # are ignored. Format:  Setting = value
+# Key names: A-Z, D0-D9, Space, Return, Tab, Back, Up, Down, Left, Right, ShiftKey, ControlKey,
+#   Menu (Alt), F1-F12, LButton, RButton, MButton, XButton1, XButton2. Separate several keys with commas.
+
+Name = Path of Exile 2
+# PathOfExile_x64Steam.exe is a small stub; PathOfExileSteam.exe is the game client and owns the window.
+GameProcess = PathOfExileSteam
+OnlyInGame = 1
+Note = Couch co-op on PC needs two controllers, and this keyboard counts as one. At character select, open the settings (the cog, top left) > Input, set the input method to Controller, and choose a different controller for Controller 1 and Controller 2. Both players share one screen.
+Note = Keys: F is A (interact, pick up), Space is B (dodge roll, hold to sprint), left click or R is RB (basic attack until you bind another skill), right click or T is RT, Q is X, E or middle click is Y. Hold Shift for LT and Ctrl for LB: guides say one of them reaches a second set of skills. 1 and 2 are D-pad left and right (life and mana flask), Z is R3 (highlight items), I is Menu (inventory), Tab is View.
+Note = You choose which skill sits on each button in the game. Guides disagree about X, Y, RT, LT, LB, D-pad up and down, L3 and View, so check the game's controls screen.
+Note = Moving the mouse aims (right stick); the arrow keys aim too. Sticky aim is on: the aim stays the way you last moved the mouse for a second after it stops, then the game aims on its own again. Change it on the Mouse page. The cursor is held in the corner of the game window, and the mouse buttons you bound press only controller buttons: the game does not also get a click, so its menus stay in controller mode.
+Note = If pressing a key or moving the mouse switches the game to keyboard and mouse, turn off automatic input method switching in the game's Input settings.
+Note = During play, pause with F9 instead of turning the controller off with F12: the game can log out when a controller disconnects.
+
+# Controller buttons
+MoveUp = W
+MoveDown = S
+MoveLeft = A
+MoveRight = D
+CamUp = Up
+CamDown = Down
+CamLeft = Left
+CamRight = Right
+A = F
+B = Space
+X = Q
+Y = E, MButton
+LB = ControlKey
+RB = LButton, R
+LT = ShiftKey
+RT = RButton, T
+DpadUp = D3
+DpadDown = D4
+DpadLeft = D1
+DpadRight = D2
+L3 = X
+R3 = Z
+Start = I
+Back = Tab
+
+# Hotkeys (work while the game is in front)
+PauseKey = F9
+ExitKey = F12
+
+# Mouse. MouseStick: Off, Left or Right. Sensitivity 1-10. Deadzone 0-40 (percent).
+#   StickyAimHold: seconds the stick keeps pointing after the mouse stops, or Never.
+MouseStick = Right
+MouseSensitivity = 5
+MouseDeadzone = 25
+MouseInvertY = 0
+MouseButtons = 1
+BlockMouseButtons = 1
+LockCursor = 1
+StickyAim = 1
+StickyAimHold = 1

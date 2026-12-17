@@ -49,11 +49,16 @@ A profile holds everything for one game:
   - its mouse settings
   - the game's program name
   - tips for that game
-Co-op Warrior comes with two profiles:
+Co-op Warrior comes with three profiles:
   Default                                          - the standard keys, works
                                                      in any program
   DYNASTY WARRIORS 3: Complete Edition Remastered  - the mouse turns the
                                                      camera, and the keys only
+                                                     work while the game is
+                                                     in front
+  Path of Exile 2                                  - the keyboard player in
+                                                     couch co-op: the mouse
+                                                     aims, and the keys only
                                                      work while the game is
                                                      in front
 On the "Profiles" page you can switch profiles, make a new one, make a
@@ -77,7 +82,12 @@ looks like this:
   MouseDeadzone = 25                    (0 to 40, percent)
   MouseInvertY = 0
   MouseButtons = 1
+  BlockMouseButtons = 1                 (1 = bound mouse buttons do not also
+                                         click in the game)
   LockCursor = 1
+  StickyAim = 0                         (1 = the stick keeps pointing after
+                                         the mouse stops)
+  StickyAimHold = 1                     (seconds it keeps pointing, or Never)
 
 Lines Co-op Warrior does not know are skipped. A setting you leave out
 keeps its default. Keymap files from the first version of Co-op Warrior
@@ -102,7 +112,9 @@ T F G H = D-pad.
 "Only work while the game is in front" on the Dashboard makes the keyboard
 controller work in one program only. When you switch to another window,
 your keys work as normal keys again. Start the game first, then pick it
-from the list.
+from the list. While Co-op Warrior itself is in front, the Dashboard still
+lights up the keys you press, so you can check them, but the game does not
+get them.
 
 
 MOUSE
@@ -119,6 +131,14 @@ On the Mouse page:
                           This makes even slow mouse moves tilt the stick far
                           enough. Lower it if the camera keeps moving on its
                           own. Raise it if slow mouse moves do nothing.
+  Sticky aim            - the stick keeps pointing all the way in the
+                          direction you last moved the mouse, instead of
+                          going back to the center when the mouse stops.
+                          A move the other way turns it at once. For games
+                          where the right stick aims, such as
+                          Path of Exile 2. Leave it off for camera sticks.
+  Let go after          - how long sticky aim keeps pointing after the mouse
+                          stops: half a second to 5 seconds, or never.
   Keep the mouse pointer in the game window
                         - holds the pointer in the corner of the game window,
                           so your clicks stay in the game. The pointer is
@@ -126,6 +146,13 @@ On the Mouse page:
                           Co-op Warrior.
   Use mouse buttons     - the mouse buttons press the controller buttons you
                           choose on the Key bindings page.
+  Keep mouse clicks from the game
+                        - while the game is in front, a bound mouse button
+                          presses only its controller button, and the game
+                          does not also get a click. Only for profiles
+                          limited to one game. Pause to click normally.
+                          A few games read the mouse directly and still
+                          see the click.
 
 
 IF SOMETHING GOES WRONG

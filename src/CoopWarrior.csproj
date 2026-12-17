@@ -21,7 +21,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\CoopWarrior.ico</ApplicationIcon>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
-    <Version>2.2.0</Version>
+    <Version>2.3.0</Version>
     <Product>Co-op Warrior</Product>
     <AssemblyTitle>Co-op Warrior</AssemblyTitle>
     <Authors>Mohamed Effat</Authors>
@@ -51,7 +51,7 @@
     <Content Include="..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\CoopWarrior.ico" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\CoopWarrior.png" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="DefaultConfigs\*.kpad" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="DefaultProfiles\*.kpad" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

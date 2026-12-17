@@ -45,8 +45,8 @@ so it gives each one its own player.
 - **Look around with the mouse.** Moving the mouse can tilt a stick, so you turn the camera
   like in a PC game.
 - **Profiles for each game.** A **profile** holds the keys and mouse settings for one game.
-  Profiles are small text files that you can share. A profile for
-  DYNASTY WARRIORS 3: Complete Edition Remastered is included.
+  Profiles are small text files that you can share. Profiles for
+  DYNASTY WARRIORS 3: Complete Edition Remastered and Path of Exile 2 are included.
 - **Only while the game is in front.** A profile can be limited to one game. When you switch to another
   window, your keys work as normal keys again.
 - **Live preview.** The Dashboard draws your keyboard and its controller: the keys you press light up

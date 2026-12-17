@@ -48,6 +48,7 @@ public sealed partial class Engine
         GameProfile.Bindings.Select((b, i) => (b.Name, i)).ToDictionary(p => p.Name, p => p.i);
 
     volatile Dictionary<string, int[]> map = GameProfile.DefaultKeys();
+    volatile int[] boundMouseButtons = [];
     volatile MouseSettings mouse = new();
     volatile bool running;
     volatile bool paused;
@@ -55,6 +56,7 @@ public sealed partial class Engine
     volatile int userIndex = -1;
     volatile bool mouseAvailable = true;
     volatile bool live;
+    volatile bool previewing;
     volatile uint actionsDown;
     readonly Lock reportLock = new();
     PadReport current;
@@ -63,6 +65,7 @@ public sealed partial class Engine
     IntPtr pad;
     bool added;
     Thread? worker;
+    MouseButtonBlock? buttonBlock;
 
     public bool Running => running;
     public bool Paused => paused;
@@ -73,19 +76,24 @@ public sealed partial class Engine
     /// <summary>False when Windows refused the Raw Input registration, so mouse movement cannot drive a stick.</summary>
     public bool MouseAvailable => mouseAvailable;
 
+    /// <summary>The report shown in the app: the one sent to the pad, or while <see cref="Previewing"/>, the one the keys would send.</summary>
     public PadReport Current { get { lock (reportLock) return current; } }
 
     /// <summary>True while keys drive the pad: on, not paused, and the game in front when the profile asks for it.</summary>
     public bool Live => running && live;
 
+    /// <summary>True while Co-op Warrior is in front instead of the profile's game: keys are shown, and the pad is kept neutral.</summary>
+    public bool Previewing => running && previewing;
+
     /// <summary>Whether a binding's keys were down when the last report was built.</summary>
-    /// <remarks>Always false while not <see cref="Live"/>.</remarks>
-    public bool ActionDown(string name) => Live && ActionBits.TryGetValue(name, out int bit) && (actionsDown & (1u << bit)) != 0;
+    /// <remarks>Always false while neither <see cref="Live"/> nor <see cref="Previewing"/>.</remarks>
+    public bool ActionDown(string name) => (Live || Previewing) && ActionBits.TryGetValue(name, out int bit) && (actionsDown & (1u << bit)) != 0;
 
     /// <summary>Takes the keys, game setting and mouse settings from a game profile. Safe while running.</summary>
     public void Apply(GameProfile p)
     {
         map = p.Keys;
+        boundMouseButtons = GameProfile.Bindings.SelectMany(b => p.Get(b.Name)).Where(KeyNames.IsMouse).Distinct().ToArray();
         mouse = p.Mouse;
         gameProcess = p.OnlyInGame ? p.GameProcess : "";
     }
@@ -99,7 +107,7 @@ public sealed partial class Engine
         foreach (int vk in codes)
         {
             if (!mouseButtons && KeyNames.IsMouse(vk)) continue;
-            if (IsDown(vk)) return true;
+            if (IsDown(vk) || buttonBlock?.Held(vk) == true) return true;
         }
         return false;
     }
@@ -316,6 +324,7 @@ public sealed partial class Engine
     {
         var neutral = new PadReport();
         PadReport last = neutral;
+        PadReport lastShown = neutral;
         bool pauseHeld = false;
         bool active = true;
         bool ownWindowInFront = false;
@@ -366,15 +375,29 @@ public sealed partial class Engine
 
             mouseInput.Pump();
             live = !paused && active;
-            (double mx, double my) = mouseInput.Stick(ms, live && ms.Stick != MouseStick.Off);
-            PadReport cur = live ? Build(mx, my, ms.Stick) : neutral;
+            // Only with a game filter: without one, the pad is live in every window and swallowed clicks
+            // would leave no way to click anything, Co-op Warrior's own window included.
+            bool block = live && gameProcess.Length > 0 && ms.Buttons && ms.BlockButtons;
+            if (block && buttonBlock == null) buttonBlock = new MouseButtonBlock();
+            buttonBlock?.Set(block, boundMouseButtons);
+            previewing = !paused && !active && ownWindowInFront;
+            bool shown = live || previewing;
+            (double mx, double my) = mouseInput.Stick(ms, shown && ms.Stick != MouseStick.Off);
+            PadReport show = shown ? Build(mx, my, ms.Stick) : neutral;
+            PadReport cur = live ? show : neutral;
             if (!cur.Equals(last))
             {
                 vigem_target_x360_update(client, pad, cur);
                 last = cur;
-                lock (reportLock) current = cur;
+            }
+            if (!show.Equals(lastShown))
+            {
+                lastShown = show;
+                lock (reportLock) current = show;
             }
             Thread.Sleep(4);
         }
+        buttonBlock?.Dispose();
+        buttonBlock = null;
     }
 }

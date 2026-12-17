@@ -10,13 +10,19 @@ public enum MouseStick { Off, Left, Right }
 /// <summary>How mouse movement and mouse buttons drive the virtual pad.</summary>
 /// <param name="Sensitivity">1 to 10. At 5, about 1200 mouse counts a second tilt the stick fully.</param>
 /// <param name="Deadzone">0 to 0.4. The smallest tilt sent while the mouse moves, so slow moves clear the game's stick dead zone.</param>
+/// <param name="StickyAim">The stick keeps pointing the way the mouse last moved, all the way, instead of centering when it stops.</param>
+/// <param name="StickyAimHold">Seconds the stick keeps pointing after the mouse stops; infinity keeps it until the mouse moves another way.</param>
+/// <param name="BlockButtons">While the profile's game is in front, bound mouse buttons press only the pad, not the game.</param>
 public sealed record MouseSettings(
     MouseStick Stick = MouseStick.Off,
     double Sensitivity = 5,
     double Deadzone = 0.25,
     bool InvertY = false,
     bool Buttons = true,
-    bool LockCursor = true);
+    bool LockCursor = true,
+    bool StickyAim = false,
+    double StickyAimHold = 1,
+    bool BlockButtons = true);
 
 /// <summary>One game's settings: key bindings, mouse options and the game filter, saved as a .kpad text file.</summary>
 public sealed class GameProfile
@@ -132,6 +138,16 @@ public sealed class GameProfile
                 case "mouseinverty": mouse = mouse with { InvertY = Bool(val) }; break;
                 case "mousebuttons": mouse = mouse with { Buttons = Bool(val) }; break;
                 case "lockcursor": mouse = mouse with { LockCursor = Bool(val) }; break;
+                case "stickyaim": mouse = mouse with { StickyAim = Bool(val) }; break;
+                case "blockmousebuttons": mouse = mouse with { BlockButtons = Bool(val) }; break;
+                case "stickyaimhold":
+                    mouse = mouse with
+                    {
+                        StickyAimHold = val.Equals("never", StringComparison.OrdinalIgnoreCase)
+                            ? double.PositiveInfinity
+                            : Math.Clamp(Num(val, 1), 0.1, 60),
+                    };
+                    break;
                 default:
                     string? key = keys.Keys.FirstOrDefault(k => k.Equals(name, StringComparison.OrdinalIgnoreCase));
                     if (key != null) keys[key] = ParseKeys(val);
@@ -169,12 +185,18 @@ public sealed class GameProfile
         foreach (Binding b in Hotkeys) sb.AppendLine(b.Name + " = " + string.Join(", ", Get(b.Name).Select(KeyNames.Name)));
         sb.AppendLine();
         sb.AppendLine("# Mouse. MouseStick: Off, Left or Right. Sensitivity 1-10. Deadzone 0-40 (percent).");
+        sb.AppendLine("#   StickyAimHold: seconds the stick keeps pointing after the mouse stops, or Never.");
         sb.AppendLine("MouseStick = " + Mouse.Stick);
         sb.AppendLine("MouseSensitivity = " + Mouse.Sensitivity.ToString("0.#", CultureInfo.InvariantCulture));
         sb.AppendLine("MouseDeadzone = " + Math.Round(Mouse.Deadzone * 100).ToString(CultureInfo.InvariantCulture));
         sb.AppendLine("MouseInvertY = " + (Mouse.InvertY ? "1" : "0"));
         sb.AppendLine("MouseButtons = " + (Mouse.Buttons ? "1" : "0"));
+        sb.AppendLine("BlockMouseButtons = " + (Mouse.BlockButtons ? "1" : "0"));
         sb.AppendLine("LockCursor = " + (Mouse.LockCursor ? "1" : "0"));
+        sb.AppendLine("StickyAim = " + (Mouse.StickyAim ? "1" : "0"));
+        sb.AppendLine("StickyAimHold = " + (double.IsInfinity(Mouse.StickyAimHold)
+            ? "Never"
+            : Mouse.StickyAimHold.ToString("0.##", CultureInfo.InvariantCulture)));
         return sb.ToString();
     }
 

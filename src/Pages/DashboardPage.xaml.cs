@@ -101,6 +101,7 @@ public sealed partial class DashboardPage : Page
         string hint = caption.Length > 0 ? ""
             : !engine.Running ? "Turn it on, then press your keys to try them"
             : engine.Paused ? $"Press {string.Join(" or ", App.Profile.Get("PauseKey").Select(KeyNames.Label))} to resume"
+            : engine.Previewing ? "Press your keys to try them. The game gets them while it is in front"
             : !engine.Live ? "Your keys work while the game is in front"
             : "Press your keys to try them";
         if (caption + hint == lastCaption) return;
@@ -150,8 +151,8 @@ public sealed partial class DashboardPage : Page
         Detail.Text = state switch
         {
             "on" when App.Profile.OnlyInGame =>
-                "Windows sees your keyboard and mouse as an Xbox controller. This profile only works while the game is in front, " +
-                "so the pictures stay still until you switch to the game.",
+                "Windows sees your keyboard and mouse as an Xbox controller. This profile only works while the game is in front. " +
+                "While Co-op Warrior is in front, the pictures still follow your keys so you can check them, but the game does not get them.",
             "on" => "Windows sees your keyboard and mouse as an Xbox controller. Another player can join with it in split-screen games.",
             "paused" => $"The controller stays connected but ignores your keys. Press {pauseKeys} to resume.",
             _ => "When it is on, Windows sees your keyboard and mouse as one more Xbox controller, so another player can join split-screen games.",

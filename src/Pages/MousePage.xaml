@@ -62,6 +62,20 @@
                                 <Slider x:Name="DeadzoneSlider" Width="220" Minimum="0" Maximum="40" StepFrequency="1" ValueChanged="Changed" />
                             </StackPanel>
                         </tk:SettingsCard>
+                        <tk:SettingsCard Header="Sticky aim"
+                                         Description="Normally the stick goes back to the middle as soon as the mouse stops. With sticky aim, it keeps pointing all the way in the direction you last moved the mouse, like a mouse pointer that stays where you leave it. A small flick toward an enemy keeps your character aiming at it, and a move the other way turns the aim at once. Tiny shakes of your hand are ignored. Use it in games where the right stick aims, such as Path of Exile 2. Leave it off where the stick turns the camera, or the camera keeps turning after you stop.">
+                            <ToggleSwitch x:Name="StickyToggle" Toggled="Changed" />
+                        </tk:SettingsCard>
+                        <tk:SettingsCard x:Name="HoldCard" Header="Let go after"
+                                         Description="How long the stick keeps pointing after you stop moving the mouse. Then it goes back to the middle, and the game aims on its own again (in most games, at the nearest enemy).">
+                            <ComboBox x:Name="HoldBox" MinWidth="220" SelectionChanged="Changed">
+                                <ComboBoxItem Content="Half a second" />
+                                <ComboBoxItem Content="1 second" />
+                                <ComboBoxItem Content="2 seconds" />
+                                <ComboBoxItem Content="5 seconds" />
+                                <ComboBoxItem Content="Never: until you move the mouse" />
+                            </ComboBox>
+                        </tk:SettingsCard>
                         <tk:SettingsCard Header="Invert up and down">
                             <ToggleSwitch x:Name="InvertToggle" Toggled="Changed" />
                         </tk:SettingsCard>
@@ -79,6 +93,13 @@
                         <FontIcon Glyph="&#xE8B0;" />
                     </tk:SettingsCard.HeaderIcon>
                     <ToggleSwitch x:Name="ButtonsToggle" Toggled="Changed" />
+                </tk:SettingsCard>
+                <tk:SettingsCard x:Name="BlockCard" Header="Keep mouse clicks from the game"
+                                 Description="While the game is in front, a mouse button you bound presses only its controller button. Windows does not also pass the click to the game, so the game's menus do not switch to mouse and keyboard. Works only when the profile is limited to one game (Dashboard), and never in Co-op Warrior's own window. To click normally in the game, pause. A few games read the mouse directly and still see the click.">
+                    <tk:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE72E;" />
+                    </tk:SettingsCard.HeaderIcon>
+                    <ToggleSwitch x:Name="BlockToggle" Toggled="Changed" />
                 </tk:SettingsCard>
                 <tk:SettingsCard Header="Choose what each mouse button does" IsClickEnabled="True" Click="Bindings_Click">
                     <tk:SettingsCard.HeaderIcon>

@@ -27,6 +27,9 @@ UI thread (WinUI 3) ──── Engine.Apply(GameProfile) ─── active game
      and asks ViGEm for the pad's XInput slot (shown on the Dashboard) until it has one.
   3. Pumps Raw Input and turns recent mouse movement into a stick tilt.
   4. Builds the report from the key bindings plus the mouse tilt; sends it only when it changed.
+     While the profile's game is not in front but Co-op Warrior is (`Previewing`), the report is
+     built and shown in the app, and the pad gets the neutral report.
+     See [decisions/0009](decisions/0009-preview-without-sending.md).
 - Keys are read with `GetAsyncKeyState`, so they work while the game is in front. Opposite keys cancel;
   two direction keys give a diagonal scaled by 0.7071 so diagonal movement is not faster.
 - Before the loop, a 1-unit nudge then a neutral report are sent. See
@@ -44,11 +47,21 @@ UI thread (WinUI 3) ──── Engine.Apply(GameProfile) ─── active game
   Full tilt is reached at `6000 / Sensitivity` counts per second (1200 at the default 5).
 - Dead zone compensation: any nonzero tilt is raised to at least `Deadzone` (default 25%), because
   games ignore small stick tilts.
+- Sticky aim (`MouseSettings.StickyAim`): a move of at least a tenth of full-tilt speed sets a direction,
+  and the stick points that way at full tilt until a move another way, or until `StickyAimHold`
+  seconds pass without such a move. Slower moves are treated as hand jitter.
 - Cursor hold: `ClipCursor` to a 1-pixel rectangle in the bottom-right of the foreground window's
   client area. Windows drops the clip on every foreground change, so it is re-applied every 100 ms.
   It is released while paused, while Co-op Warrior's own window is in front, and for shell windows.
 - Mouse buttons are ordinary bindings (`LButton`, `RButton`, ...) read with `GetAsyncKeyState`;
   `MouseSettings.Buttons` turns them off.
+- Keeping clicks from the game (`src/Core/MouseButtonBlock.cs`, `MouseSettings.BlockButtons`): a
+  `WH_MOUSE_LL` hook on its own thread (`CoopWarriorMouseBlock`, waiting in `GetMessage` so every mouse
+  event is answered at once; the engine thread pumps only every 4 ms). It is created the first time it is
+  needed and removed when the pad turns off. While the pad is live with a game filter, it swallows
+  presses of bound buttons and their releases, and the engine reads those buttons from the hook, because a
+  swallowed click does not show in `GetAsyncKeyState`. Without a game filter it never swallows, since the
+  pad is live in every window. Raw Input readers still see a swallowed click.
 
 ## Game profiles (`src/Core/GameProfile.cs`, `ProfileStore.cs`)
 

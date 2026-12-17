@@ -89,9 +89,15 @@ sealed unsafe partial class MouseInput : IDisposable
     /// <summary>Mouse speed is averaged over this window, so the stick returns to center this long after the mouse stops.</summary>
     const double WindowSeconds = 0.03;
 
+    /// <summary>With sticky aim, a move slower than this fraction of a full-tilt move is hand jitter and keeps the held direction.</summary>
+    const double StickyAimMinMove = 0.1;
+
     readonly IntPtr window;
     readonly Queue<(long time, int dx, int dy)> recent = new();
     long sumX, sumY;
+    double heldX, heldY;
+    long heldSince;
+    bool holding;
     int pendingX, pendingY;
     int lastAbsX = -1, lastAbsY = -1;
     bool clipped;
@@ -166,6 +172,7 @@ sealed unsafe partial class MouseInput : IDisposable
         {
             recent.Clear();
             sumX = sumY = 0;
+            holding = false;
             return (0, 0);
         }
 
@@ -186,9 +193,28 @@ sealed unsafe partial class MouseInput : IDisposable
         double my = -sumY / WindowSeconds / full;
         if (s.InvertY) my = -my;
         double mag = Math.Sqrt(mx * mx + my * my);
+        if (s.StickyAim) return Sticky(s, mx, my, mag, now);
+        holding = false;
         if (mag < 0.001) return (0, 0);
         double target = Math.Min(1, s.Deadzone + (1 - s.Deadzone) * Math.Min(1, mag));
         return (mx / mag * target, my / mag * target);
+    }
+
+    (double x, double y) Sticky(MouseSettings s, double mx, double my, double mag, long now)
+    {
+        if (mag >= StickyAimMinMove)
+        {
+            heldX = mx / mag;
+            heldY = my / mag;
+            heldSince = now;
+            holding = true;
+        }
+        else if (holding && !double.IsInfinity(s.StickyAimHold) &&
+                 now - heldSince > (long)(s.StickyAimHold * Stopwatch.Frequency))
+        {
+            holding = false;
+        }
+        return holding ? (heldX, heldY) : (0, 0);
     }
 
     /// <summary>Holds the cursor in the bottom-right corner of the window in front, or lets it go.</summary>

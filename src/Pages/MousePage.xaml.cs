@@ -7,6 +7,8 @@ namespace CoopWarrior.Pages;
 
 public sealed partial class MousePage : Page
 {
+    static readonly double[] HoldChoices = [0.5, 1, 2, 5, double.PositiveInfinity];
+
     readonly DispatcherQueueTimer saveTimer;
     bool loading = true;
     string lastHint = "";
@@ -22,7 +24,10 @@ public sealed partial class MousePage : Page
         DeadzoneSlider.Value = Math.Round(m.Deadzone * 100);
         InvertToggle.IsOn = m.InvertY;
         LockToggle.IsOn = m.LockCursor;
+        StickyToggle.IsOn = m.StickyAim;
+        HoldBox.SelectedIndex = ClosestHold(m.StickyAimHold);
         ButtonsToggle.IsOn = m.Buttons;
+        BlockToggle.IsOn = m.BlockButtons;
         MoveExpander.IsExpanded = MoveToggle.IsOn;
         ShowValues();
         loading = false;
@@ -45,10 +50,22 @@ public sealed partial class MousePage : Page
         };
     }
 
+    /// <remarks>A hand-written profile can hold any number of seconds; the list shows the nearest choice.</remarks>
+    static int ClosestHold(double seconds)
+    {
+        if (double.IsInfinity(seconds)) return HoldChoices.Length - 1;
+        int best = 0;
+        for (int i = 1; i < HoldChoices.Length - 1; i++)
+            if (Math.Abs(HoldChoices[i] - seconds) < Math.Abs(HoldChoices[best] - seconds)) best = i;
+        return best;
+    }
+
     void ShowValues()
     {
         SensitivityText.Text = SensitivitySlider.Value.ToString("0.#");
         DeadzoneText.Text = DeadzoneSlider.Value.ToString("0") + "%";
+        HoldCard.IsEnabled = StickyToggle.IsOn;
+        BlockCard.IsEnabled = ButtonsToggle.IsOn;
     }
 
     void Changed(object sender, object e)
@@ -62,7 +79,10 @@ public sealed partial class MousePage : Page
             DeadzoneSlider.Value / 100,
             InvertToggle.IsOn,
             ButtonsToggle.IsOn,
-            LockToggle.IsOn);
+            LockToggle.IsOn,
+            StickyToggle.IsOn,
+            HoldBox.SelectedIndex >= 0 ? HoldChoices[HoldBox.SelectedIndex] : 1,
+            BlockToggle.IsOn);
         App.Engine.Apply(App.Profile);
         saveTimer.Stop();
         saveTimer.Start();
@@ -77,6 +97,7 @@ public sealed partial class MousePage : Page
 
         string hint = !engine.Running ? "Turn your keyboard into a controller on the Dashboard, then move your mouse here to try these settings."
             : !MoveToggle.IsOn ? "Turn on \"Mouse moves a stick\" below, then move your mouse."
+            : StickyToggle.IsOn ? "Move your mouse and watch the stick. It keeps pointing the way you moved until you move another way, or until it lets go."
             : "Move your mouse and watch the stick. The faster you move the mouse, the further the stick tilts.";
         if (hint != lastHint) HeroDetail.Text = lastHint = hint;
     }
