@@ -24,6 +24,7 @@ public sealed class RebindDialog : ContentDialog
     DispatcherQueueTimer? timer;
     Storyboard? pulseAnim;
     int captured;
+    bool closeClicked;
 
     public RebindDialog(Binding binding, int[] current)
     {
@@ -101,7 +102,7 @@ public sealed class RebindDialog : ContentDialog
         var root = new StackPanel { Spacing = 14, Width = 400 };
         root.Children.Add(new TextBlock
         {
-            Text = "Press a key, or click inside the box with the mouse button you want. Press Esc to cancel.",
+            Text = "Press a key, or click inside the box with the mouse button you want. To keep the keys as they are, click Cancel.",
             TextWrapping = TextWrapping.Wrap,
             Foreground = Anim.Brush("TextFillColorSecondaryBrush"),
         });
@@ -112,6 +113,12 @@ public sealed class RebindDialog : ContentDialog
 
         Opened += (_, _) => StartListening();
         Closed += (_, _) => StopListening();
+        CloseButtonClick += (_, _) => closeClicked = true;
+        // Esc is a key to bind like any other; Cancel closes the dialog.
+        Closing += (_, e) =>
+        {
+            if (e.Result == ContentDialogResult.None && !closeClicked) e.Cancel = true;
+        };
     }
 
     /// <summary>Shows the dialog. Returns the new key list, or null if cancelled.</summary>
@@ -159,9 +166,9 @@ public sealed class RebindDialog : ContentDialog
         }
     }
 
-    /// <summary>Esc closes the dialog. Left and right modifier codes repeat the generic Shift, Ctrl and Alt codes,
+    /// <summary>Left and right modifier codes repeat the generic Shift, Ctrl and Alt codes,
     /// and the Windows keys open the Start menu.</summary>
-    static bool Ignored(int vk) => vk is 27 or 91 or 92 or (>= 160 and <= 165) or (>= 0x15 and <= 0x1A) or 0xE5 or 0xFF;
+    static bool Ignored(int vk) => vk is 91 or 92 or (>= 160 and <= 165) or (>= 0x15 and <= 0x1A) or 0xE5 or 0xFF;
 
     void Zone_PointerPressed(object sender, PointerRoutedEventArgs e)
     {
@@ -173,11 +180,8 @@ public sealed class RebindDialog : ContentDialog
         if (vk != 0) Capture(vk);
     }
 
-    /// <summary>Keeps Space, Enter, Tab and the arrows from pressing or moving between the dialog buttons.</summary>
-    void Zone_KeyDown(object sender, KeyRoutedEventArgs e)
-    {
-        if (e.Key != Windows.System.VirtualKey.Escape) e.Handled = true;
-    }
+    /// <summary>Keeps Space, Enter, Tab, Esc and the arrows from pressing or moving between the dialog buttons.</summary>
+    void Zone_KeyDown(object sender, KeyRoutedEventArgs e) => e.Handled = true;
 
     void Capture(int vk)
     {
